@@ -2,15 +2,15 @@ package main
 
 import "core:math/rand"
 import rl "vendor:raylib"
-import "core:fmt"
 
-allocate_trainer:: proc(state: ^LevelState, n_targets: int) {
+allocate_level_one :: proc(state: ^LevelState, n_targets: int) -> bool {
 	state.targets = make([dynamic]Target, n_targets)
 	if state.targets != nil {
 		state.is_allocated = true
-		return
+		return true
 	}
 	state.is_allocated = false
+	return false
 }
 
 randomize_trainer_targets :: proc(state: ^LevelState) {
@@ -23,7 +23,14 @@ randomize_trainer_targets :: proc(state: ^LevelState) {
 	}
 }
 
-trainer_level_one :: proc (state: ^LevelState) {
+update_level_one :: proc (state: ^LevelState, dt: f32) {
 	mouse := rl.GetMousePosition()
-	fmt.println(mouse.x, mouse.y)	
+	//fmt.println(mouse.x, mouse.y)	
+}
+
+draw_level_one :: proc (state: ^LevelState) {
+	for target in state.targets {
+		if target.is_hit { continue }
+		rl.DrawCircle(target.x, target.y, target.rad, target.color)
+	}
 }

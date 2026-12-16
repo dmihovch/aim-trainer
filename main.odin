@@ -22,23 +22,52 @@ LevelState :: struct {
 	is_allocated: bool,
 }
 
-run :: proc() -> int {
-	fmt.println("Aim Trainer v1.0.0")
-	rl.InitWindow(800, 600, "Aim Trainer")
-	//rl.ToggleFullscreen()
+GameState :: enum {
+	Menu,
+	LvlOne,
+	LvlReport,
+}
+
+
+rl_setters :: proc() {
 	rl.SetTargetFPS(FPS)
 	rl.SetExitKey(.Q)	
 	rl.SetMouseCursor(.CROSSHAIR)
+}
+
+run :: proc() -> int {
+	fmt.println("Aim Trainer v1.0.0")
+	rl.InitWindow(1600, 900, "Aim Trainer")
+	//rl.ToggleFullscreen()
+	rl_setters()
+	game_state := GameState.LvlOne
+
+	lvl_one_state := LevelState{}
+
 	for !rl.WindowShouldClose() {
+		dt := rl.GetFrameTime()
+
+		switch game_state {
+		case .Menu: fmt.println("Updating Menu")
+		case .LvlOne: 
+			if lvl_one_state.is_allocated {
+				update_level_one(&lvl_one_state, dt)
+			} else {
+				if !allocate_level_one(&lvl_one_state, 10) { panic("Could not allocate level one") }
+				randomize_trainer_targets(&lvl_one_state)
+			}
+		case .LvlReport: fmt.println("Updating Report")
+		}
 		rl.BeginDrawing()
-
-		rl.ClearBackground(rl.RED)
+		rl.ClearBackground(rl.GRAY)
 		rl.DrawFPS(0, 0)	
-		trainer_level_one()
-
+		switch game_state {
+		case .Menu: fmt.println("Draw Menu")
+		case .LvlOne: draw_level_one(&lvl_one_state)
+		case .LvlReport: fmt.println("Draw Report")
+		}
 		rl.EndDrawing()
-	}
-
+	}	
 	return 0
 }
 
