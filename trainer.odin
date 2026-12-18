@@ -2,6 +2,7 @@ package main
 
 import "core:math/rand"
 import rl "vendor:raylib"
+import "core:fmt"
 
 allocate_level_one :: proc(state: ^LevelState, n_targets: int) -> bool {
 	state.targets = make([dynamic]Target, n_targets)
@@ -15,22 +16,38 @@ allocate_level_one :: proc(state: ^LevelState, n_targets: int) -> bool {
 
 randomize_trainer_targets :: proc(state: ^LevelState) {
 	for &target in state.targets {
-		target.x = rand.int32_range(0,rl.GetScreenWidth())
-		target.y = rand.int32_range(0,rl.GetScreenHeight())
-		target.rad = 3.0
+		target.center.x = cast(f32)rand.int32_range(0,rl.GetScreenWidth())
+		target.center.y = cast(f32)rand.int32_range(0,rl.GetScreenHeight())
+		target.rad = 10.0
 		target.color = rl.WHITE
 		target.is_hit = false
 	}
 }
 
 update_level_one :: proc (state: ^LevelState, dt: f32) {
-	mouse := rl.GetMousePosition()
+	if rl.IsMouseButtonPressed(.LEFT){
+		mouse := rl.GetMousePosition()
+		hit := false
+		for &target in state.targets {
+			if !target.is_hit && rl.CheckCollisionPointCircle(mouse, target.center, target.rad) {
+				//once I make it so that balls can't overlap, this should break
+				hit = true
+				target.is_hit = true
+				state.score+=1
+			}
+		}
+		if !hit {
+			state.score-=1
+		}
+	}
 	//fmt.println(mouse.x, mouse.y)	
 }
 
 draw_level_one :: proc (state: ^LevelState) {
+	score := fmt.ctprintf("Score: %d", state.score)
+	rl.DrawText(score, rl.GetScreenWidth()/2, 0, 15, rl.BLACK)
 	for target in state.targets {
 		if target.is_hit { continue }
-		rl.DrawCircle(target.x, target.y, target.rad, target.color)
+		rl.DrawCircle(cast(i32)target.center.x, cast(i32)target.center.y, target.rad, target.color)
 	}
 }

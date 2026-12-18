@@ -9,8 +9,7 @@ import "core:time"
 FPS :: 144
 
 Target :: struct {
-	x: i32,
-	y: i32,
+	center: rl.Vector2,
 	rad: f32,
 	color: rl.Color,
 	is_hit: bool,
@@ -67,6 +66,8 @@ run :: proc() -> int {
 		case .LvlReport: fmt.println("Draw Report")
 		}
 		rl.EndDrawing()
+		//for the temp string
+        free_all(context.temp_allocator)
 	}	
 	return 0
 }
