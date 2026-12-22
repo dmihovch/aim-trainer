@@ -4,6 +4,33 @@ import "core:math/rand"
 import rl "vendor:raylib"
 import "core:fmt"
 
+CrosshairShape :: enum {
+	Classic,
+	Dot,
+	XShape,
+	Circle,
+}
+
+Crosshair :: struct {
+	shape: CrosshairShape,
+	thickness: i32,
+	length: i32,
+	gap: i32,
+	color: rl.Color
+}
+
+draw_xhair :: proc(xhair: ^Crosshair){
+	switch xhair.shape {
+	case .Classic:
+		rl.DrawRectangle(rl.GetScreenWidth()/2 + xhair.gap/2, rl.GetScreenHeight()/2, xhair.length, xhair.thickness, xhair.color)
+		rl.DrawRectangle(rl.GetScreenWidth()/2 - xhair.gap/2, rl.GetScreenHeight()/2, xhair.length, xhair.thickness, xhair.color)
+		rl.DrawRectangle(rl.GetScreenWidth()/2, rl.GetScreenHeight()/2 + xhair.gap, xhair.thickness, xhair.length, xhair.color)
+		rl.DrawRectangle(rl.GetScreenWidth()/2, rl.GetScreenHeight()/2 - xhair.gap, xhair.thickness, xhair.length, xhair.color)
+	case .Dot:
+	case .XShape:
+	case .Circle:
+	}
+}
 
 allocate_level_one :: proc(state: ^LevelState, n_targets: int) -> bool {
 	state.cam.fovy = 65

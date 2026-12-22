@@ -43,8 +43,14 @@ run :: proc() -> int {
 	rl.ToggleFullscreen()
 	rl_setters()
 	game_state := GameState.LvlOne
-
 	lvl_one_state := LevelState{}
+	xhair := Crosshair {
+		shape = .Classic,
+		length = 30,
+		thickness = 10,
+		gap = 25,
+		color = rl.MAGENTA
+	}
 
 	for !rl.WindowShouldClose() {
 		dt := rl.GetFrameTime()
@@ -65,7 +71,9 @@ run :: proc() -> int {
 		rl.DrawFPS(0, 0)	
 		switch game_state {
 		case .Menu: fmt.println("Draw Menu")
-		case .LvlOne: draw_level_one(&lvl_one_state)
+		case .LvlOne: 
+			draw_level_one(&lvl_one_state)
+			draw_xhair(&xhair)
 		case .LvlReport: fmt.println("Draw Report")
 		}
 		rl.EndDrawing()
