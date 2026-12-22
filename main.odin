@@ -9,7 +9,7 @@ import "core:time"
 FPS :: 144
 
 Target :: struct {
-	center: rl.Vector2,
+	center: rl.Vector3,
 	rad: f32,
 	color: rl.Color,
 	is_hit: bool,
@@ -19,6 +19,8 @@ LevelState :: struct {
 	targets: [dynamic]Target,
 	score: int,
 	is_allocated: bool,
+	cam: rl.Camera3D,
+	cmode: rl.CameraMode,
 }
 
 GameState :: enum {

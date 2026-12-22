@@ -4,7 +4,14 @@ import "core:math/rand"
 import rl "vendor:raylib"
 import "core:fmt"
 
+
 allocate_level_one :: proc(state: ^LevelState, n_targets: int) -> bool {
+	state.cam.fovy = 65
+	state.cam.projection = .PERSPECTIVE
+	state.cam.position = {0.0, 0.0, 0.0} 
+	state.cam.target = {0.0, 0.0, 0.0}
+	state.cam.up = {0.0, 0.0, 0.0}
+	state.cmode = .FIRST_PERSON
 	state.targets = make([dynamic]Target, n_targets)
 	if state.targets != nil {
 		state.is_allocated = true
@@ -40,10 +47,12 @@ update_level_one :: proc (state: ^LevelState, dt: f32) {
 			state.score-=1
 		}
 	}
+	rl.UpdateCamera(&state.cam, state.cmode)
 	//fmt.println(mouse.x, mouse.y)	
 }
 
 draw_level_one :: proc (state: ^LevelState) {
+	rl.BeginMode3D(state.cam)
 	score := fmt.ctprintf("Score: %d", state.score)
 	rl.DrawText(score, rl.GetScreenWidth()/2, 0, 15, rl.BLACK)
 	for target in state.targets {
