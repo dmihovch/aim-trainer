@@ -33,13 +33,14 @@ GameState :: enum {
 rl_setters :: proc() {
 	rl.SetTargetFPS(FPS)
 	rl.SetExitKey(.Q)	
-	rl.SetMouseCursor(.CROSSHAIR)
+	//rl.SetMouseCursor(.CROSSHAIR)
+	rl.HideCursor()
 }
 
 run :: proc() -> int {
 	fmt.println("Aim Trainer v1.0.0")
 	rl.InitWindow(1600, 900, "Aim Trainer")
-	//rl.ToggleFullscreen()
+	rl.ToggleFullscreen()
 	rl_setters()
 	game_state := GameState.LvlOne
 

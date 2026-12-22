@@ -9,8 +9,8 @@ allocate_level_one :: proc(state: ^LevelState, n_targets: int) -> bool {
 	state.cam.fovy = 65
 	state.cam.projection = .PERSPECTIVE
 	state.cam.position = {0.0, 5.0, 10.0} 
-	state.cam.target = {0.0, 0.0, 0.0}
-	state.cam.up = {0.0, 1.0, 0.0}
+	state.cam.target = {0.0, 5.0, -10}
+	state.cam.up = {0.0, 1.0, 0}
 	state.cmode = .FIRST_PERSON
 	state.targets = make([dynamic]Target, n_targets)
 	if len(state.targets) != 0 {
@@ -55,14 +55,15 @@ update_level_one :: proc (state: ^LevelState, dt: f32) {
 }
 
 draw_level_one :: proc (state: ^LevelState) {
-	score := fmt.ctprintf("Score: %d", state.score)
-	rl.DrawText(score, rl.GetScreenWidth()/2, 0, 15, rl.BLACK)
 	rl.BeginMode3D(state.cam)
 	rl.DrawGrid(20, 1.0)
 	for target in state.targets {
 		if target.is_hit { continue }
 		rl.DrawSphere(target.center, target.rad, target.color)
 	}
-	rl.DrawSphere({0,1,0}, 10, rl.RED)
+	rl.DrawSphere({0,1,0}, 1, rl.RED)
+	rl.DrawCube({0, 5, -10}, 20.0,10.0,0.1,rl.BLUE)
+	score := fmt.ctprintf("Score: %d", state.score)
+	rl.DrawText(score, rl.GetScreenWidth()/2, 0, 15, rl.BLACK)
 	rl.EndMode3D()
 }
