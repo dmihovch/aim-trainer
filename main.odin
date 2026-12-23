@@ -33,8 +33,7 @@ GameState :: enum {
 rl_setters :: proc() {
 	rl.SetTargetFPS(FPS)
 	rl.SetExitKey(.Q)	
-	//rl.SetMouseCursor(.CROSSHAIR)
-	rl.HideCursor()
+	rl.DisableCursor()
 }
 
 run :: proc() -> int {
@@ -46,11 +45,13 @@ run :: proc() -> int {
 	lvl_one_state := LevelState{}
 	xhair := Crosshair {
 		shape = .Classic,
-		length = 30,
-		thickness = 10,
-		gap = 25,
+		length = 10,
+		width = 5,
+		gap = 10,
 		color = rl.MAGENTA
 	}
+	rl.BeginDrawing()
+	rl.EndDrawing()
 
 	for !rl.WindowShouldClose() {
 		dt := rl.GetFrameTime()

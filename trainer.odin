@@ -13,7 +13,7 @@ CrosshairShape :: enum {
 
 Crosshair :: struct {
 	shape: CrosshairShape,
-	thickness: i32,
+	width: i32,
 	length: i32,
 	gap: i32,
 	color: rl.Color
@@ -22,10 +22,10 @@ Crosshair :: struct {
 draw_xhair :: proc(xhair: ^Crosshair){
 	switch xhair.shape {
 	case .Classic:
-		rl.DrawRectangle(rl.GetScreenWidth()/2 + xhair.gap/2, rl.GetScreenHeight()/2, xhair.length, xhair.thickness, xhair.color)
-		rl.DrawRectangle(rl.GetScreenWidth()/2 - xhair.gap/2, rl.GetScreenHeight()/2, xhair.length, xhair.thickness, xhair.color)
-		rl.DrawRectangle(rl.GetScreenWidth()/2, rl.GetScreenHeight()/2 + xhair.gap, xhair.thickness, xhair.length, xhair.color)
-		rl.DrawRectangle(rl.GetScreenWidth()/2, rl.GetScreenHeight()/2 - xhair.gap, xhair.thickness, xhair.length, xhair.color)
+		rl.DrawRectangle((rl.GetScreenWidth()/2.0 + xhair.gap) - (xhair.length/2), (rl.GetScreenHeight()/2.0)-(xhair.width/2), xhair.length, xhair.width, xhair.color)
+		rl.DrawRectangle((rl.GetScreenWidth()/2.0 - xhair.gap) - (xhair.length/2), (rl.GetScreenHeight()/2.0)-(xhair.width/2), xhair.length, xhair.width, xhair.color)
+		rl.DrawRectangle((rl.GetScreenWidth()/2.0) - (xhair.width/2), (rl.GetScreenHeight()/2.0 + xhair.gap) - (xhair.length/2), xhair.width, xhair.length, xhair.color)
+		rl.DrawRectangle((rl.GetScreenWidth()/2.0) - (xhair.width/2), (rl.GetScreenHeight()/2.0 - xhair.gap) - (xhair.length/2), xhair.width, xhair.length, xhair.color)
 	case .Dot:
 	case .XShape:
 	case .Circle:
@@ -35,8 +35,8 @@ draw_xhair :: proc(xhair: ^Crosshair){
 allocate_level_one :: proc(state: ^LevelState, n_targets: int) -> bool {
 	state.cam.fovy = 65
 	state.cam.projection = .PERSPECTIVE
-	state.cam.position = {0.0, 5.0, 10.0} 
-	state.cam.target = {0.0, 5.0, -10}
+	state.cam.position = {0.0, 5.0, -10.0} 
+	state.cam.target = {0.0, 5.0, 10}
 	state.cam.up = {0.0, 1.0, 0}
 	state.cmode = .FIRST_PERSON
 	state.targets = make([dynamic]Target, n_targets)
@@ -51,10 +51,10 @@ allocate_level_one :: proc(state: ^LevelState, n_targets: int) -> bool {
 
 randomize_trainer_targets :: proc(state: ^LevelState) {
 	for &target in state.targets {
-		target.center.x = cast(f32)rand.int32_range(0,rl.GetScreenWidth())
-		target.center.y = cast(f32)rand.int32_range(0,rl.GetScreenHeight())
-		target.center.z = cast(f32)rand.int32_range(0,100) //idk yet
-		target.rad = 10.0
+		target.center.x = cast(f32)rand.int32_range(-10,10)
+		target.center.y = cast(f32)rand.int32_range(0,10)
+		target.center.z = cast(f32)rand.int32_range(8,9) //idk yet
+		target.rad = 1 
 		target.color = rl.WHITE
 		target.is_hit = false
 	}
@@ -62,7 +62,7 @@ randomize_trainer_targets :: proc(state: ^LevelState) {
 
 update_level_one :: proc (state: ^LevelState, dt: f32) {
 	if rl.IsMouseButtonPressed(.LEFT){
-		mouse_ray := rl.GetScreenToWorldRay(rl.GetMousePosition(), state.cam)
+		mouse_ray := rl.GetScreenToWorldRay({f32(rl.GetScreenWidth()/2.0), f32(rl.GetScreenHeight()/2.0)}, state.cam)
 		hit := false
 		for &target in state.targets {
 			collision := rl.GetRayCollisionSphere(mouse_ray, target.center, target.rad)
@@ -89,8 +89,8 @@ draw_level_one :: proc (state: ^LevelState) {
 		rl.DrawSphere(target.center, target.rad, target.color)
 	}
 	rl.DrawSphere({0,1,0}, 1, rl.RED)
-	rl.DrawCube({0, 5, -10}, 20.0,10.0,0.1,rl.BLUE)
+	rl.DrawCube({0, 5, 10}, 20.0,10.0,0.1,rl.BLUE)
+	rl.EndMode3D()
 	score := fmt.ctprintf("Score: %d", state.score)
 	rl.DrawText(score, rl.GetScreenWidth()/2, 0, 15, rl.BLACK)
-	rl.EndMode3D()
 }
