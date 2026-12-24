@@ -1,6 +1,6 @@
-package main
+package settings
 
-import gfx "graphics"
+import gfx "../graphics"
 
 CrosshairShape :: enum {
 	Classic,

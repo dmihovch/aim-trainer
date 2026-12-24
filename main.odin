@@ -6,6 +6,8 @@ import "core:fmt"
 import "core:math/rand"
 import "core:time"
 
+DEFAULT_SCREEN_WIDTH :: 1280 
+DEFAULT_SCREEN_HEIGHT :: 960
 FPS :: 144
 
 Target :: struct {
@@ -29,12 +31,6 @@ GameState :: enum {
 	LvlReport,
 }
 
-
-rl_setters :: proc() {
-	rl.SetTargetFPS(FPS)
-	rl.SetExitKey(.Q)	
-	rl.DisableCursor()
-}
 
 run :: proc() -> int {
 	fmt.println("Aim Trainer v1.0.0")

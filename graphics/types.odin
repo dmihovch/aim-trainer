@@ -1,11 +1,12 @@
 package graphics
 
+//	RAYLIB WRAPPER
+
 import rl "vendor:raylib"
 
-Vec2 :: rl.Vector2
-Vec3 :: rl.Vector3
-Rect :: rl.Rectangle
-
+Vec2	   :: rl.Vector2
+Vec3	   :: rl.Vector3
+Rect	   :: rl.Rectangle
 Color	   :: rl.Color
 LIGHTGRAY  :: rl.LIGHTGRAY
 GRAY       :: rl.GRAY

@@ -1,7 +1,7 @@
-package main
+package trainer
 
 import "core:math/rand"
-import gfx "graphics"
+import gfx "../graphics"
 import "core:fmt"
 
 
