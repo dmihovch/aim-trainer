@@ -1,17 +1,17 @@
 package main
 
+import gfx "graphics"
 import "core:os"
 import "core:fmt"
-import rl "vendor:raylib"
 import "core:math/rand"
 import "core:time"
 
 FPS :: 144
 
 Target :: struct {
-	center: rl.Vector3,
+	center: gfx.Vec3,
 	rad: f32,
-	color: rl.Color,
+	color: gfx.Color,
 	is_hit: bool,
 }
 
@@ -42,7 +42,7 @@ run :: proc() -> int {
 	rl.ToggleFullscreen()
 	rl_setters()
 	game_state := GameState.LvlOne
-	lvl_one_state := LevelState{}
+	trainer := LevelState{}
 	xhair := Crosshair {
 		shape = .Classic,
 		length = 10,
@@ -58,12 +58,12 @@ run :: proc() -> int {
 
 		switch game_state {
 		case .Menu: fmt.println("Updating Menu")
-		case .LvlOne: 
-			if lvl_one_state.is_allocated {
-				update_level_one(&lvl_one_state, dt)
+		case .Trainer: 
+			if trainer.is_allocated {
+				update_level_one(&trainer, dt)
 			} else {
-				if !allocate_level_one(&lvl_one_state, 10) { panic("Could not allocate level one") }
-				randomize_trainer_targets(&lvl_one_state)
+				if !allocate_level_one(&trainer, 10) { panic("Could not allocate level one") }
+				randomize_trainer_targets(&trainer)
 			}
 		case .LvlReport: fmt.println("Updating Report")
 		}
@@ -73,7 +73,7 @@ run :: proc() -> int {
 		switch game_state {
 		case .Menu: fmt.println("Draw Menu")
 		case .LvlOne: 
-			draw_level_one(&lvl_one_state)
+			draw_level_one(&trainer)
 			draw_xhair(&xhair)
 		case .LvlReport: fmt.println("Draw Report")
 		}

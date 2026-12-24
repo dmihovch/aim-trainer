@@ -1,23 +1,9 @@
 package main
 
 import "core:math/rand"
-import rl "vendor:raylib"
+import gfx "graphics"
 import "core:fmt"
 
-CrosshairShape :: enum {
-	Classic,
-	Dot,
-	XShape,
-	Circle,
-}
-
-Crosshair :: struct {
-	shape: CrosshairShape,
-	width: i32,
-	length: i32,
-	gap: i32,
-	color: rl.Color
-}
 
 draw_xhair :: proc(xhair: ^Crosshair){
 	switch xhair.shape {
@@ -55,7 +41,7 @@ randomize_trainer_targets :: proc(state: ^LevelState) {
 		target.center.y = cast(f32)rand.int32_range(0,10)
 		target.center.z = cast(f32)rand.int32_range(8,9) //idk yet
 		target.rad = 1 
-		target.color = rl.WHITE
+		target.color = gfx.Color.WHITE
 		target.is_hit = false
 	}
 }
