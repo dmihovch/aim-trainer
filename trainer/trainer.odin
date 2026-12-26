@@ -1,24 +1,12 @@
 package trainer
 
 import "core:math/rand"
-import gfx "../graphics"
+import rl "vendor:raylib"
 import "core:fmt"
 
 
-draw_xhair :: proc(xhair: ^Crosshair){
-	switch xhair.shape {
-	case .Classic:
-		rl.DrawRectangle((rl.GetScreenWidth()/2.0 + xhair.gap) - (xhair.length/2), (rl.GetScreenHeight()/2.0)-(xhair.width/2), xhair.length, xhair.width, xhair.color)
-		rl.DrawRectangle((rl.GetScreenWidth()/2.0 - xhair.gap) - (xhair.length/2), (rl.GetScreenHeight()/2.0)-(xhair.width/2), xhair.length, xhair.width, xhair.color)
-		rl.DrawRectangle((rl.GetScreenWidth()/2.0) - (xhair.width/2), (rl.GetScreenHeight()/2.0 + xhair.gap) - (xhair.length/2), xhair.width, xhair.length, xhair.color)
-		rl.DrawRectangle((rl.GetScreenWidth()/2.0) - (xhair.width/2), (rl.GetScreenHeight()/2.0 - xhair.gap) - (xhair.length/2), xhair.width, xhair.length, xhair.color)
-	case .Dot:
-	case .XShape:
-	case .Circle:
-	}
-}
 
-allocate_level_one :: proc(state: ^LevelState, n_targets: int) -> bool {
+allocate_level_one :: proc(state: ^TrainerState, n_targets: int) -> bool {
 	state.cam.fovy = 65
 	state.cam.projection = .PERSPECTIVE
 	state.cam.position = {0.0, 5.0, -10.0} 
@@ -35,18 +23,18 @@ allocate_level_one :: proc(state: ^LevelState, n_targets: int) -> bool {
 	return false
 }
 
-randomize_trainer_targets :: proc(state: ^LevelState) {
+randomize_trainer_targets :: proc(state: ^TrainerState) {
 	for &target in state.targets {
 		target.center.x = cast(f32)rand.int32_range(-10,10)
 		target.center.y = cast(f32)rand.int32_range(0,10)
 		target.center.z = cast(f32)rand.int32_range(8,9) //idk yet
 		target.rad = 1 
-		target.color = gfx.Color.WHITE
+		target.color = rl.WHITE
 		target.is_hit = false
 	}
 }
 
-update_level_one :: proc (state: ^LevelState, dt: f32) {
+update_level_one :: proc (state: ^TrainerState, dt: f32) {
 	if rl.IsMouseButtonPressed(.LEFT){
 		mouse_ray := rl.GetScreenToWorldRay({f32(rl.GetScreenWidth()/2.0), f32(rl.GetScreenHeight()/2.0)}, state.cam)
 		hit := false
@@ -63,11 +51,12 @@ update_level_one :: proc (state: ^LevelState, dt: f32) {
 			state.score-=1
 		}
 	}
+	//UpdateCameraPro for sensitivity
 	rl.UpdateCamera(&state.cam, state.cmode)
 	//fmt.println(mouse.x, mouse.y)	
 }
 
-draw_level_one :: proc (state: ^LevelState) {
+draw_level_one :: proc (state: ^TrainerState) {
 	rl.BeginMode3D(state.cam)
 	rl.DrawGrid(20, 1.0)
 	for target in state.targets {

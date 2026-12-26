@@ -1,45 +1,35 @@
 package main
 
-import gfx "graphics"
+import rl "vendor:raylib"
+import trnr "trainer"
+import plyr "player"
 import "core:os"
 import "core:fmt"
-import "core:math/rand"
-import "core:time"
 
 DEFAULT_SCREEN_WIDTH :: 1280 
 DEFAULT_SCREEN_HEIGHT :: 960
 FPS :: 144
 
-Target :: struct {
-	center: gfx.Vec3,
-	rad: f32,
-	color: gfx.Color,
-	is_hit: bool,
-}
-
-LevelState :: struct {
-	targets: [dynamic]Target,
-	score: int,
-	is_allocated: bool,
-	cam: rl.Camera3D,
-	cmode: rl.CameraMode,
-}
-
 GameState :: enum {
 	Menu,
-	LvlOne,
-	LvlReport,
+	Trainer,
+	Report,
+	Settings,
 }
 
+rl_setters :: proc () { 
+	rl.DisableCursor()
+	rl.ToggleFullscreen()
+}
 
 run :: proc() -> int {
 	fmt.println("Aim Trainer v1.0.0")
 	rl.InitWindow(1600, 900, "Aim Trainer")
 	rl.ToggleFullscreen()
 	rl_setters()
-	game_state := GameState.LvlOne
-	trainer := LevelState{}
-	xhair := Crosshair {
+	game_state := GameState.Trainer
+	trainer := trnr.TrainerState{}
+	xhair := plyr.Crosshair{
 		shape = .Classic,
 		length = 10,
 		width = 5,
@@ -56,22 +46,24 @@ run :: proc() -> int {
 		case .Menu: fmt.println("Updating Menu")
 		case .Trainer: 
 			if trainer.is_allocated {
-				update_level_one(&trainer, dt)
+				trnr.update_level_one(&trainer, dt)
 			} else {
-				if !allocate_level_one(&trainer, 10) { panic("Could not allocate level one") }
-				randomize_trainer_targets(&trainer)
+				if !trnr.allocate_level_one(&trainer, 10) { panic("Could not allocate level one") }
+				trnr.randomize_trainer_targets(&trainer)
 			}
-		case .LvlReport: fmt.println("Updating Report")
+		case .Report: fmt.println("Updating Report")
+		case .Settings: fmt.println("Updating Settings")
 		}
 		rl.BeginDrawing()
 		rl.ClearBackground(rl.GRAY)
 		rl.DrawFPS(0, 0)	
 		switch game_state {
 		case .Menu: fmt.println("Draw Menu")
-		case .LvlOne: 
-			draw_level_one(&trainer)
-			draw_xhair(&xhair)
-		case .LvlReport: fmt.println("Draw Report")
+		case .Trainer: 
+			trnr.draw_level_one(&trainer)
+			plyr.draw_xhair(&xhair)
+		case .Report: fmt.println("Draw Report")
+		case .Settings: fmt.println("Draw Settings")
 		}
 		rl.EndDrawing()
 		//for the temp string
